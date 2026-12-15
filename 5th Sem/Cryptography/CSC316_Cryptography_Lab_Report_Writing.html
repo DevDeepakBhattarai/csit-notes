@@ -120,13 +120,10 @@ body { min-height:100vh; background:var(--screen-bg); color:var(--text); font-fa
 .page-content {
   flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; position:relative;
 }
-.corner-tag {
-  position:absolute; top:1.5mm; right:2.2mm; font-family:Consolas,"Courier New",monospace;
-  font-size:8.5pt; color:#777; letter-spacing:.04em; pointer-events:none;
-}
-.hw-guide-title { margin:0 0 1.5mm; font-size:13pt; font-weight:700; color:#111; }
-.hw-guide-obj { margin:0 0 3mm; font-size:11pt; color:#333; }
-.hw-guide-label { font-size:11pt; font-weight:700; font-style:italic; color:#333; margin:0 0 1.5mm; }
+.lab-header { border-bottom:1.5px solid #222; padding-bottom:1.8mm; margin-bottom:3.2mm; flex-shrink:0; }
+.lab-header h2 { margin:0; font-size:14pt; line-height:1.25; color:#111; }
+.lab-obj { margin:1mm 0 0; font-size:11.5pt; line-height:1.3; color:#222; }
+.section-title { font-size:11.5pt; font-weight:700; font-style:italic; color:#111; margin:0 0 1.4mm; flex-shrink:0; }
 .hw-space { width:100%; flex-shrink:0; }
 .hw-space.lined {
   background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 9.2mm, rgba(0,0,0,.09) 9.2mm, rgba(0,0,0,.09) 9.5mm);
@@ -190,13 +187,7 @@ body { min-height:100vh; background:var(--screen-bg); color:var(--text); font-fa
         </select>
       </label>
 
-      <label class="ctrl-inline">Style:
-        <select id="sheetStyle" onchange="render()">
-          <option value="blank" selected>Clean Blank</option>
-          <option value="guides">Section Headers</option>
-          <option value="lined">Faint Ruled Lines</option>
-        </select>
-      </label>
+      <label class="toggle"><input id="ruledIn" type="checkbox" onchange="render()"><span class="switch"></span><span>Ruled Lines</span></label>
 
       <label class="toggle"><input id="themeIn" type="checkbox" checked onchange="render()"><span class="switch"></span><span>Dark Output</span></label>
       <label class="toggle"><input id="indexIn" type="checkbox" onchange="render()"><span class="switch"></span><span>Index Page</span></label>
@@ -970,16 +961,16 @@ function getCurrentData() {
   const section = document.getElementById("sectionIn").value.trim();
   const theme = document.getElementById("themeIn").checked ? "dark" : "light";
   const scale = parseFloat(document.getElementById("spaceScale").value) || 1.35;
-  const style = document.getElementById("sheetStyle").value || "blank";
+  const ruled = document.getElementById("ruledIn").checked;
   const showIndex = document.getElementById("indexIn").checked;
   const gen = CRYPTO_ENGINE.generateLabs(name, roll);
-  return { name, roll, section, theme, scale, style, showIndex, ...gen };
+  return { name, roll, section, theme, scale, ruled, showIndex, ...gen };
 }
 
-function createPage(container, cornerText = "") {
+function createPage(container) {
   const page = document.createElement("section");
   page.className = "report-page";
-  page.innerHTML = `<div class="page-inner">${cornerText ? `<div class="corner-tag">${CRYPTO_ENGINE.escHtml(cornerText)}</div>` : ""}<div class="page-content"></div></div>`;
+  page.innerHTML = `<div class="page-inner"><div class="page-content"></div></div>`;
   container.appendChild(page);
   return page.querySelector(".page-content");
 }
@@ -1017,76 +1008,66 @@ function renderPrintSheets() {
   if (data.showIndex) buildIndexPage(container, data);
 
   const esc = CRYPTO_ENGINE.escHtml;
-  const linedCls = data.style === "lined" ? " lined" : "";
+  const linedCls = data.ruled ? " lined" : "";
 
   for (const lab of data.labs) {
     const codeLines = lab.code.split("\n").length;
-    const theoryMm = Math.round(26 * data.scale);
+    const theoryMm = Math.round(24 * data.scale);
     const codeMm = Math.round(codeLines * 6.3 * data.scale);
 
-    let content = createPage(container, `Lab ${lab.no}`);
+    let content = createPage(container);
+
+    const head = document.createElement("div");
+    head.className = "lab-header";
+    head.innerHTML = `<h2>Lab ${esc(lab.no)}: ${esc(lab.title)}</h2><p class="lab-obj"><strong>Objective:</strong> ${esc(lab.objective)}</p>`;
+
+    const thLbl = document.createElement("div");
+    thLbl.className = "section-title";
+    thLbl.textContent = "Theory:";
+
+    const thSp = document.createElement("div");
+    thSp.className = "hw-space" + linedCls;
+    thSp.style.height = theoryMm + "mm";
+
+    const scLbl = document.createElement("div");
+    scLbl.className = "section-title";
+    scLbl.style.marginTop = "2.5mm";
+    scLbl.textContent = `Source Code (${lab.lang}):`;
+
+    content.append(head, thLbl, thSp, scLbl);
 
     const outWrap = document.createElement("div");
     outWrap.className = "hw-output-wrap";
     outWrap.innerHTML = `<div class="output-label">Output:</div>${CRYPTO_ENGINE.renderTerminalHtml(lab, data.slug, data.seedHex, data.theme)}`;
 
-    if (data.style === "guides") {
-      const head = document.createElement("div");
-      head.innerHTML = `<div class="hw-guide-title">Lab ${esc(lab.no)}: ${esc(lab.title)}</div><div class="hw-guide-obj"><strong>Objective:</strong> ${esc(lab.objective)}</div><div class="hw-guide-label">Theory:</div>`;
-      content.appendChild(head);
-    }
-
     const usableH = content.clientHeight || 960;
     const pxPerMm = usableH / 261.0;
-    const totalNeedPx = (theoryMm + codeMm) * pxPerMm;
+    const codeNeedPx = codeMm * pxPerMm;
 
     content.appendChild(outWrap);
     const outH = outWrap.offsetHeight + 10;
     content.removeChild(outWrap);
 
-    const usedTop = Array.from(content.children).reduce((s, el) => s + el.offsetHeight, 0);
+    const usedTop = Array.from(content.children).reduce((sum, el) => {
+      const cs = getComputedStyle(el);
+      return sum + el.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+    }, 0);
     const remainOnFirst = usableH - usedTop;
 
-    if (totalNeedPx + outH <= remainOnFirst) {
-      if (data.style === "guides") {
-        const thSp = document.createElement("div");
-        thSp.className = "hw-space" + linedCls;
-        thSp.style.height = theoryMm + "mm";
-        const scLbl = document.createElement("div");
-        scLbl.className = "hw-guide-label";
-        scLbl.textContent = "Source Code:";
-        const cdSp = document.createElement("div");
-        cdSp.className = "hw-space" + linedCls;
-        cdSp.style.flex = "1";
-        content.append(thSp, scLbl, cdSp, outWrap);
-      } else {
-        const sp = document.createElement("div");
-        sp.className = "hw-space" + linedCls;
-        sp.style.flex = "1";
-        content.append(sp, outWrap);
-      }
+    if (codeNeedPx + outH <= remainOnFirst) {
+      const cdSp = document.createElement("div");
+      cdSp.className = "hw-space" + linedCls;
+      cdSp.style.flex = "1";
+      content.append(cdSp, outWrap);
     } else {
-      if (data.style === "guides") {
-        const thSp = document.createElement("div");
-        thSp.className = "hw-space" + linedCls;
-        thSp.style.height = theoryMm + "mm";
-        const scLbl = document.createElement("div");
-        scLbl.className = "hw-guide-label";
-        scLbl.textContent = "Source Code:";
-        const firstRest = document.createElement("div");
-        firstRest.className = "hw-space" + linedCls;
-        firstRest.style.flex = "1";
-        content.append(thSp, scLbl, firstRest);
-      } else {
-        const firstFull = document.createElement("div");
-        firstFull.className = "hw-space" + linedCls;
-        firstFull.style.flex = "1";
-        content.appendChild(firstFull);
-      }
+      const firstRest = document.createElement("div");
+      firstRest.className = "hw-space" + linedCls;
+      firstRest.style.flex = "1";
+      content.appendChild(firstRest);
 
-      let leftoverPx = Math.max(80, totalNeedPx - remainOnFirst);
+      let leftoverPx = Math.max(70, codeNeedPx - remainOnFirst);
       while (leftoverPx + outH > usableH) {
-        const midContent = createPage(container, `Lab ${lab.no} (cont.)`);
+        const midContent = createPage(container);
         const midFull = document.createElement("div");
         midFull.className = "hw-space" + linedCls;
         midFull.style.flex = "1";
@@ -1094,7 +1075,7 @@ function renderPrintSheets() {
         leftoverPx -= usableH;
       }
 
-      const lastContent = createPage(container, `Lab ${lab.no} (cont.)`);
+      const lastContent = createPage(container);
       const tailSpace = document.createElement("div");
       tailSpace.className = "hw-space" + linedCls;
       tailSpace.style.flex = "1";
@@ -1146,7 +1127,7 @@ function render() {
   const data = getCurrentData();
   CRYPTO_ENGINE.savePrefs({
     name: data.name, roll: data.roll, section: data.section,
-    theme: data.theme, scale: String(data.scale), style: data.style
+    theme: data.theme, scale: String(data.scale), ruled: data.ruled
   });
   document.getElementById("seedPill").textContent = `SEED: ${data.seedHex}`;
   renderReference();
@@ -1160,7 +1141,7 @@ function render() {
   if (prefs.section) document.getElementById("sectionIn").value = prefs.section;
   if (prefs.theme) document.getElementById("themeIn").checked = prefs.theme === "dark";
   if (prefs.scale) document.getElementById("spaceScale").value = prefs.scale;
-  if (prefs.style) document.getElementById("sheetStyle").value = prefs.style;
+  if (typeof prefs.ruled === "boolean") document.getElementById("ruledIn").checked = prefs.ruled;
   ["nameIn", "rollIn", "sectionIn"].forEach(id => {
     document.getElementById(id).addEventListener("input", render);
   });
