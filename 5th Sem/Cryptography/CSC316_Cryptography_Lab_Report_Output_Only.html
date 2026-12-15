@@ -106,11 +106,6 @@ body { min-height:100vh; background:var(--screen-bg); color:var(--text); font-fa
   border:1px dashed #9ca3af; border-radius:6px; background:#fff;
 }
 .cut-item.no-cut { border:none; padding:0; }
-.cut-tag {
-  display:flex; justify-content:space-between; align-items:center;
-  font:700 8.5pt Consolas,"Courier New",monospace; color:#374151;
-  margin-bottom:1.6mm;
-}
 
 @media print {
   .pages { padding:0; overflow:visible; }
@@ -938,7 +933,6 @@ function render() {
     const card = document.createElement("div");
     card.className = "cut-item" + (showCut ? "" : " no-cut");
     card.innerHTML = `
-      <div class="cut-tag"><span>${esc(lab.title)}</span><span>${esc(lab.lang)}</span></div>
       ${CRYPTO_ENGINE.renderTerminalHtml(lab, data.slug, data.seedHex, theme, cols === 2)}`;
     sheet.grid.appendChild(card);
     if (sheet.content.scrollHeight > sheet.content.clientHeight + 2) {
