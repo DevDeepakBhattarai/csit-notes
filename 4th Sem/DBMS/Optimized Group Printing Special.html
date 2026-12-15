@@ -282,7 +282,7 @@
   <div class="toolbar no-print">
     <div class="field">
       <label for="studentName">Student Name</label>
-      <input id="studentName" type="text" value="Deepak Bhattarai" placeholder="Your name" oninput="render()">
+      <input id="studentName" type="text" value="" placeholder="Your name" oninput="render()">
     </div>
     <div class="stats" aria-label="Document statistics">
       <div class="stat"><span class="stat-label">Questions</span><span id="questionCount" class="stat-value">0</span></div>
@@ -298,7 +298,7 @@ const ITEMS = [{"id":"4B-01","lab":4,"group":"B","no":1,"title":"Project Categor
 const SPECIAL_IDS = new Set(["4B-17", "4B-18", "5B-19", "5B-20", "4B-01", "4B-08", "4B-23", "5B-01", "5B-02"]);
 
 function firstLetter() {
-  const name = (document.getElementById('studentName')?.value || 'Deepak').trim();
+  const name = (document.getElementById('studentName')?.value || 'Student').trim();
   return (name[0] || 'D').toUpperCase();
 }
 

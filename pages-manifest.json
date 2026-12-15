@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-30T14:17:32.226381+00:00",
-  "count": 23,
+  "generatedAt": "2026-12-15T06:40:26.705646+00:00",
+  "count": 26,
   "files": [
     {
       "path": "3rd Sem/Computer Architecture/Report/CSC213_CA_PDF_Generator_FIXED.html",
@@ -177,6 +177,30 @@
       "title": "Theory of Computation Lab Report Generator",
       "directory": "4th Sem/Theory of Computation",
       "topLevel": "4th Sem"
+    },
+    {
+      "path": "5th Sem/Cryptography/CSC316_Cryptography_Lab_Report_Output_Only.html",
+      "url": "5th%20Sem/Cryptography/CSC316_Cryptography_Lab_Report_Output_Only.html",
+      "name": "CSC316_Cryptography_Lab_Report_Output_Only.html",
+      "title": "CSC 316 Cryptography Lab Report - Output Only",
+      "directory": "5th Sem/Cryptography",
+      "topLevel": "5th Sem"
+    },
+    {
+      "path": "5th Sem/Cryptography/CSC316_Cryptography_Lab_Report_Printable.html",
+      "url": "5th%20Sem/Cryptography/CSC316_Cryptography_Lab_Report_Printable.html",
+      "name": "CSC316_Cryptography_Lab_Report_Printable.html",
+      "title": "CSC 316 Cryptography Lab Report - Full Printable",
+      "directory": "5th Sem/Cryptography",
+      "topLevel": "5th Sem"
+    },
+    {
+      "path": "5th Sem/Cryptography/CSC316_Cryptography_Lab_Report_Writing.html",
+      "url": "5th%20Sem/Cryptography/CSC316_Cryptography_Lab_Report_Writing.html",
+      "name": "CSC316_Cryptography_Lab_Report_Writing.html",
+      "title": "CSC 316 Cryptography Lab Report - Writing Copy",
+      "directory": "5th Sem/Cryptography",
+      "topLevel": "5th Sem"
     },
     {
       "path": "Printing/Lab Template.html",
