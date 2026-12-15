@@ -120,9 +120,8 @@ body { min-height:100vh; background:var(--screen-bg); color:var(--text); font-fa
 .page-content {
   flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; position:relative;
 }
-.lab-header { border-bottom:1.5px solid #222; padding-bottom:1.8mm; margin-bottom:3.2mm; flex-shrink:0; }
-.lab-header h2 { margin:0; font-size:14pt; line-height:1.25; color:#111; }
-.lab-obj { margin:1mm 0 0; font-size:11.5pt; line-height:1.3; color:#222; }
+.lab-header { margin:0 0 3.2mm; flex-shrink:0; }
+.lab-header h2 { margin:0; font-size:13.5pt; line-height:1.3; font-weight:700; color:#111; }
 .section-title { font-size:11.5pt; font-weight:700; font-style:italic; color:#111; margin:0 0 1.4mm; flex-shrink:0; }
 .hw-space { width:100%; flex-shrink:0; }
 .hw-space.lined {
@@ -552,9 +551,24 @@ const CRYPTO_ENGINE = (() => {
     return (0.014 + ((h % 89) / 1000) + ((h >>> 8) % 99) / 10000).toFixed(4);
   }
 
-  function generateLabs(name, roll) {
-    const normName = (name || "").trim().toLowerCase() || "student";
-    const normRoll = (roll || "").trim().toLowerCase() || "00";
+  function escCodeStr(v) {
+    return String(v || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  }
+
+  function generateLabs(name, roll, section = "") {
+    const cleanName = (name || "").trim();
+    const cleanRoll = (roll || "").trim();
+    const cleanSec = (section || "").trim();
+    const dispName = cleanName || "[YOUR NAME]";
+    const dispRoll = cleanRoll || "[YOUR ROLL]";
+    const rollLabel = cleanSec ? "Roll No./Section" : "Roll No.";
+    const rollVal = cleanSec ? `${dispRoll}/${cleanSec}` : dispRoll;
+    const cName = escCodeStr(dispName);
+    const cRollVal = escCodeStr(rollVal);
+    const footerLines = ["", `Name: ${dispName}`, `${rollLabel}: ${rollVal}`];
+
+    const normName = cleanName.toLowerCase() || "student";
+    const normRoll = cleanRoll.toLowerCase() || "00";
     const seedStr = `${normName}|${normRoll}`;
     const seedInt = hashSeed(seedStr);
     const rng = mulberry32(seedInt);
@@ -610,6 +624,7 @@ const CRYPTO_ENGINE = (() => {
           '    printf("Encrypted : %s\\n", text);',
           "    shift(text, -key);",
           '    printf("Decrypted : %s\\n", text);',
+          `    printf("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}\\n");`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -617,7 +632,8 @@ const CRYPTO_ENGINE = (() => {
           `Plaintext : ${cText}`,
           `Key       : ${cKey}`,
           `Encrypted : ${cEnc}`,
-          `Decrypted : ${cDec}`
+          `Decrypted : ${cDec}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -658,6 +674,7 @@ const CRYPTO_ENGINE = (() => {
           '    printf("Plaintext : %s\\n", text);',
           '    printf("Encrypted : %s\\n", enc);',
           '    printf("Decrypted : %s\\n", dec);',
+          `    printf("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}\\n");`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -665,7 +682,8 @@ const CRYPTO_ENGINE = (() => {
           `Key Matrix: [[${hMat[0][0]}, ${hMat[0][1]}], [${hMat[1][0]}, ${hMat[1][1]}]]`,
           `Plaintext : ${hText}`,
           `Encrypted : ${hEnc}`,
-          `Decrypted : ${hDec}`
+          `Decrypted : ${hDec}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -734,6 +752,7 @@ const CRYPTO_ENGINE = (() => {
           '    printf("Plaintext : %s\\n", text);',
           '    printf("Encrypted : %s\\n", enc);',
           '    printf("Decrypted : %s\\n", dec);',
+          `    printf("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}\\n");`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -743,7 +762,8 @@ const CRYPTO_ENGINE = (() => {
           pfGridStr,
           `Plaintext : ${pfText}`,
           `Encrypted : ${pf.enc}`,
-          `Decrypted : ${pf.dec}`
+          `Decrypted : ${pf.dec}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -770,6 +790,7 @@ const CRYPTO_ENGINE = (() => {
           '    printf("Rails     : 2\\n");',
           '    printf("Encrypted : %s\\n", enc);',
           '    printf("Decrypted : %s\\n", dec);',
+          `    printf("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}\\n");`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -777,7 +798,8 @@ const CRYPTO_ENGINE = (() => {
           `Plaintext : ${rfText}`,
           "Rails     : 2",
           `Encrypted : ${rf.enc}`,
-          `Decrypted : ${rf.dec}`
+          `Decrypted : ${rf.dec}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -809,6 +831,7 @@ const CRYPTO_ENGINE = (() => {
           '        System.out.println("Key       : " + keyStr);',
           '        System.out.println("Encrypted : " + enc);',
           '        System.out.println("Decrypted : " + dec);',
+          `        System.out.println("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}");`,
           "    }",
           "}"
         ].join("\n"),
@@ -816,7 +839,8 @@ const CRYPTO_ENGINE = (() => {
           `Plaintext : ${desMsg}`,
           `Key       : ${desKey}`,
           `Encrypted : ${desEnc}`,
-          `Decrypted : ${desMsg}`
+          `Decrypted : ${desMsg}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -848,6 +872,7 @@ const CRYPTO_ENGINE = (() => {
           '    cout << "Inverse    : " << inv << endl;',
           '    cout << "Check      : (" << a << " * " << inv',
           '         << ") mod " << m << " = " << (a * inv) % m << endl;',
+          `    cout << "\\nName: ${cName}\\n${rollLabel}: ${cRollVal}" << endl;`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -855,7 +880,8 @@ const CRYPTO_ENGINE = (() => {
           `Number (a) : ${modA}`,
           `Modulus (m): ${modM}`,
           `Inverse    : ${modInv}`,
-          `Check      : (${modA} * ${modInv}) mod ${modM} = 1`
+          `Check      : (${modA} * ${modInv}) mod ${modM} = 1`,
+          ...footerLines
         ].join("\n")
       }
     ];
@@ -963,7 +989,7 @@ function getCurrentData() {
   const scale = parseFloat(document.getElementById("spaceScale").value) || 1.35;
   const ruled = document.getElementById("ruledIn").checked;
   const showIndex = document.getElementById("indexIn").checked;
-  const gen = CRYPTO_ENGINE.generateLabs(name, roll);
+  const gen = CRYPTO_ENGINE.generateLabs(name, roll, section);
   return { name, roll, section, theme, scale, ruled, showIndex, ...gen };
 }
 
@@ -1019,7 +1045,7 @@ function renderPrintSheets() {
 
     const head = document.createElement("div");
     head.className = "lab-header";
-    head.innerHTML = `<h2>Lab ${esc(lab.no)}: ${esc(lab.title)}</h2><p class="lab-obj"><strong>Objective:</strong> ${esc(lab.objective)}</p>`;
+    head.innerHTML = `<h2>${esc(lab.title)}</h2>`;
 
     const thLbl = document.createElement("div");
     thLbl.className = "section-title";

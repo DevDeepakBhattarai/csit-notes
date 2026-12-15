@@ -100,9 +100,8 @@ body { min-height:100vh; background:var(--screen-bg); color:var(--text); font-fa
 .content-block { break-inside:avoid; page-break-inside:avoid; margin:0 0 3.4mm; }
 .content-block:last-child { margin-bottom:0; }
 
-.lab-header { border-bottom:1.5px solid #222; padding-bottom:1.8mm; }
-.lab-header h2 { margin:0; font-size:14pt; line-height:1.25; }
-.lab-obj { margin:1mm 0 0; font-size:11.5pt; line-height:1.3; color:#222; }
+.lab-header { margin:0; }
+.lab-header h2 { margin:0; font-size:13.5pt; line-height:1.3; font-weight:700; color:#111; }
 .section-title { font-size:11.5pt; font-weight:700; font-style:italic; margin:0 0 1.4mm; color:#111; }
 .theory-box { border:1px solid #d0d5dd; border-radius:4px; background:#f8f9fb; padding:2.5mm 3mm; font-size:11.8pt; line-height:1.36; }
 .plain-code { margin:0; padding:0; white-space:pre-wrap; overflow-wrap:anywhere; font-family:Consolas,"Courier New",monospace; font-size:9.6pt; line-height:1.26; color:#111; }
@@ -513,9 +512,24 @@ const CRYPTO_ENGINE = (() => {
     return (0.014 + ((h % 89) / 1000) + ((h >>> 8) % 99) / 10000).toFixed(4);
   }
 
-  function generateLabs(name, roll) {
-    const normName = (name || "").trim().toLowerCase() || "student";
-    const normRoll = (roll || "").trim().toLowerCase() || "00";
+  function escCodeStr(v) {
+    return String(v || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  }
+
+  function generateLabs(name, roll, section = "") {
+    const cleanName = (name || "").trim();
+    const cleanRoll = (roll || "").trim();
+    const cleanSec = (section || "").trim();
+    const dispName = cleanName || "[YOUR NAME]";
+    const dispRoll = cleanRoll || "[YOUR ROLL]";
+    const rollLabel = cleanSec ? "Roll No./Section" : "Roll No.";
+    const rollVal = cleanSec ? `${dispRoll}/${cleanSec}` : dispRoll;
+    const cName = escCodeStr(dispName);
+    const cRollVal = escCodeStr(rollVal);
+    const footerLines = ["", `Name: ${dispName}`, `${rollLabel}: ${rollVal}`];
+
+    const normName = cleanName.toLowerCase() || "student";
+    const normRoll = cleanRoll.toLowerCase() || "00";
     const seedStr = `${normName}|${normRoll}`;
     const seedInt = hashSeed(seedStr);
     const rng = mulberry32(seedInt);
@@ -571,6 +585,7 @@ const CRYPTO_ENGINE = (() => {
           '    printf("Encrypted : %s\\n", text);',
           "    shift(text, -key);",
           '    printf("Decrypted : %s\\n", text);',
+          `    printf("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}\\n");`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -578,7 +593,8 @@ const CRYPTO_ENGINE = (() => {
           `Plaintext : ${cText}`,
           `Key       : ${cKey}`,
           `Encrypted : ${cEnc}`,
-          `Decrypted : ${cDec}`
+          `Decrypted : ${cDec}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -619,6 +635,7 @@ const CRYPTO_ENGINE = (() => {
           '    printf("Plaintext : %s\\n", text);',
           '    printf("Encrypted : %s\\n", enc);',
           '    printf("Decrypted : %s\\n", dec);',
+          `    printf("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}\\n");`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -626,7 +643,8 @@ const CRYPTO_ENGINE = (() => {
           `Key Matrix: [[${hMat[0][0]}, ${hMat[0][1]}], [${hMat[1][0]}, ${hMat[1][1]}]]`,
           `Plaintext : ${hText}`,
           `Encrypted : ${hEnc}`,
-          `Decrypted : ${hDec}`
+          `Decrypted : ${hDec}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -695,6 +713,7 @@ const CRYPTO_ENGINE = (() => {
           '    printf("Plaintext : %s\\n", text);',
           '    printf("Encrypted : %s\\n", enc);',
           '    printf("Decrypted : %s\\n", dec);',
+          `    printf("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}\\n");`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -704,7 +723,8 @@ const CRYPTO_ENGINE = (() => {
           pfGridStr,
           `Plaintext : ${pfText}`,
           `Encrypted : ${pf.enc}`,
-          `Decrypted : ${pf.dec}`
+          `Decrypted : ${pf.dec}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -731,6 +751,7 @@ const CRYPTO_ENGINE = (() => {
           '    printf("Rails     : 2\\n");',
           '    printf("Encrypted : %s\\n", enc);',
           '    printf("Decrypted : %s\\n", dec);',
+          `    printf("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}\\n");`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -738,7 +759,8 @@ const CRYPTO_ENGINE = (() => {
           `Plaintext : ${rfText}`,
           "Rails     : 2",
           `Encrypted : ${rf.enc}`,
-          `Decrypted : ${rf.dec}`
+          `Decrypted : ${rf.dec}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -770,6 +792,7 @@ const CRYPTO_ENGINE = (() => {
           '        System.out.println("Key       : " + keyStr);',
           '        System.out.println("Encrypted : " + enc);',
           '        System.out.println("Decrypted : " + dec);',
+          `        System.out.println("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}");`,
           "    }",
           "}"
         ].join("\n"),
@@ -777,7 +800,8 @@ const CRYPTO_ENGINE = (() => {
           `Plaintext : ${desMsg}`,
           `Key       : ${desKey}`,
           `Encrypted : ${desEnc}`,
-          `Decrypted : ${desMsg}`
+          `Decrypted : ${desMsg}`,
+          ...footerLines
         ].join("\n")
       },
       {
@@ -809,6 +833,7 @@ const CRYPTO_ENGINE = (() => {
           '    cout << "Inverse    : " << inv << endl;',
           '    cout << "Check      : (" << a << " * " << inv',
           '         << ") mod " << m << " = " << (a * inv) % m << endl;',
+          `    cout << "\\nName: ${cName}\\n${rollLabel}: ${cRollVal}" << endl;`,
           "    return 0;",
           "}"
         ].join("\n"),
@@ -816,7 +841,8 @@ const CRYPTO_ENGINE = (() => {
           `Number (a) : ${modA}`,
           `Modulus (m): ${modM}`,
           `Inverse    : ${modInv}`,
-          `Check      : (${modA} * ${modInv}) mod ${modM} = 1`
+          `Check      : (${modA} * ${modInv}) mod ${modM} = 1`,
+          ...footerLines
         ].join("\n")
       }
     ];
@@ -932,7 +958,7 @@ function render() {
   const showFooter = document.getElementById("footerIn").checked;
 
   CRYPTO_ENGINE.savePrefs({ name, roll, section, theme });
-  const data = CRYPTO_ENGINE.generateLabs(name, roll);
+  const data = CRYPTO_ENGINE.generateLabs(name, roll, section);
   document.getElementById("seedPill").textContent = `SEED: ${data.seedHex}`;
 
   const container = document.getElementById("pages");
@@ -964,7 +990,7 @@ function render() {
 
   for (const lab of data.labs) {
     const blocks = [
-      makeBlock(`<div class="lab-header"><h2>Lab ${esc(lab.no)}: ${esc(lab.title)}</h2><p class="lab-obj"><strong>Objective:</strong> ${esc(lab.objective)}</p></div>`),
+      makeBlock(`<div class="lab-header"><h2>${esc(lab.title)}</h2></div>`),
       makeBlock(`<div class="section-title">Theory:</div><div class="theory-box">${esc(lab.theory)}</div>`)
     ];
     const lines = lab.code.split("\n");
