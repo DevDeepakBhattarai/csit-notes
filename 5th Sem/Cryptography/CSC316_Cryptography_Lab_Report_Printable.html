@@ -242,19 +242,19 @@ const CRYPTO_ENGINE = (() => {
   ];
 
   const DES_KEYS = [
-    "Key12345", "SecLab05", "DesKey88", "Csit2083", "Crypt5th", "NetSec42",
-    "SafeKey9", "BitLock7", "EncKey24", "LabDes19", "AuthKey6", "DataSec3",
-    "HashKey8", "NodeKey4", "CodeSec5", "CoreKey2", "SysLock1", "PortKey3",
-    "GateSec9", "ByteKey7", "LinkSec6", "FileKey8", "RingSec4", "GridKey5"
+    "133457799BBCDFF1", "0E329232EA6D0D73", "2A4B6C8D1E3F5A7B", "4C2E8A1F9B3D7051",
+    "7F5D3B198E6C4A20", "9A1B2C3D4E5F6071", "B4D2F0E8C6A48260", "517395B7D9F12345",
+    "68A2C4E6082A4C6E", "3C5E7092B4D6F81A", "8F1E2D3C4B5A6978", "A1C3E507294B6D8F",
+    "1928374655647382", "C0D1E2F3A4B59687", "2468ACE013579BDF", "F1E2D3C4B5A69788",
+    "3141592653589793", "2718281828459045", "5A6B7C8D9EAF1023", "718293A4B5C6D7E8",
+    "4F3E2D1C0B9A8765", "6C5B4A39281706F5", "91A2B3C4D5E6F708", "D4C3B2A1908F7E6D"
   ];
 
   const DES_MSGS = [
-    "Hello DES World", "CSIT Crypto Lab", "Symmetric Block", "Secure Transfer",
-    "Data Protection", "Network Payload", "Cipher Analysis", "Secret Document",
-    "Digital Channel", "System Security", "Access Verified", "Private Message",
-    "Trusted Session", "Protocol Header", "Encrypted Frame", "Key Schedule 16",
-    "Feistel Network", "Block Cipher 64", "Client Response", "Server Handshake",
-    "Cloud Integrity", "Message Payload", "Verified Packet", "Security Audit"
+    "CSIT_LAB", "CRYPTO05", "NET_SEC1", "BLOCK_64", "FEISTEL1", "DES_DEMO",
+    "CIPHER01", "SEC_DATA", "KEY_LOCK", "SAFE_MSG", "AUTH_KEY", "HASH_BOX",
+    "NODE_NET", "PORT_443", "DATA_ENC", "CODE_LAB", "SYS_CORE", "BIT_FLOW",
+    "LINK_SEC", "FILE_KEY", "USER_LOG", "GATE_WAY", "BYTE_RUN", "GRID_SEC"
   ];
 
   const MODINV_PAIRS = [
@@ -264,142 +264,27 @@ const CRYPTO_ENGINE = (() => {
     [11, 37], [13, 41], [19, 47], [25, 36], [14, 29], [17, 31]
   ];
 
-  const IP = [
-    58,50,42,34,26,18,10,2,60,52,44,36,28,20,12,4,
-    62,54,46,38,30,22,14,6,64,56,48,40,32,24,16,8,
-    57,49,41,33,25,17,9,1,59,51,43,35,27,19,11,3,
-    61,53,45,37,29,21,13,5,63,55,47,39,31,23,15,7
-  ];
-  const FP = [
-    40,8,48,16,56,24,64,32,39,7,47,15,55,23,63,31,
-    38,6,46,14,54,22,62,30,37,5,45,13,53,21,61,29,
-    36,4,44,12,52,20,60,28,35,3,43,11,51,19,59,27,
-    34,2,42,10,50,18,58,26,33,1,41,9,49,17,57,25
-  ];
-  const E = [
-    32,1,2,3,4,5,4,5,6,7,8,9,8,9,10,11,
-    12,13,12,13,14,15,16,17,16,17,18,19,20,21,20,21,
-    22,23,24,25,24,25,26,27,28,29,28,29,30,31,32,1
-  ];
-  const P = [
-    16,7,20,21,29,12,28,17,1,15,23,26,5,18,31,10,
-    2,8,24,14,32,27,3,9,19,13,30,6,22,11,4,25
-  ];
-  const PC1 = [
-    57,49,41,33,25,17,9,1,58,50,42,34,26,18,
-    10,2,59,51,43,35,27,19,11,3,60,52,44,36,
-    63,55,47,39,31,23,15,7,62,54,46,38,30,22,
-    14,6,61,53,45,37,29,21,13,5,28,20,12,4
-  ];
-  const PC2 = [
-    14,17,11,24,1,5,3,28,15,6,21,10,23,19,12,4,
-    26,8,16,7,27,20,13,2,41,52,31,37,47,55,30,40,
-    51,45,33,48,44,49,39,56,34,53,46,42,50,36,29,32
-  ];
-  const SHIFTS = [1,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1];
-  const SBOX = [
-    [14,4,13,1,2,15,11,8,3,10,6,12,5,9,0,7,0,15,7,4,14,2,13,1,10,6,12,11,9,5,3,8,4,1,14,8,13,6,2,11,15,12,9,7,3,10,5,0,15,12,8,2,4,9,1,7,5,11,3,14,10,0,6,13],
-    [15,1,8,14,6,11,3,4,9,7,2,13,12,0,5,10,3,13,4,7,15,2,8,14,12,0,1,10,6,9,11,5,0,14,7,11,10,4,13,1,5,8,12,6,9,3,2,15,13,8,10,1,3,15,4,2,11,6,7,12,0,5,14,9],
-    [10,0,9,14,6,3,15,5,1,13,12,7,11,4,2,8,13,7,0,9,3,4,6,10,2,8,5,14,12,11,15,1,13,6,4,9,8,15,3,0,11,1,2,12,5,10,14,7,1,10,13,0,6,9,8,7,4,15,14,3,11,5,2,12],
-    [7,13,14,3,0,6,9,10,1,2,8,5,11,12,4,15,13,8,11,5,6,15,0,3,4,7,2,12,1,10,14,9,10,6,9,0,12,11,7,13,15,1,3,14,5,2,8,4,3,15,0,6,10,1,13,8,9,4,5,11,12,7,2,14],
-    [2,12,4,1,7,10,11,6,8,5,3,15,13,0,14,9,14,11,2,12,4,7,13,1,5,0,15,10,3,9,8,6,4,2,1,11,10,13,7,8,15,9,12,5,6,3,0,14,11,8,12,7,1,14,2,13,6,15,0,9,10,4,5,3],
-    [12,1,10,15,9,2,6,8,0,13,3,4,14,7,5,11,10,15,4,2,7,12,9,5,6,1,13,14,0,11,3,8,9,14,15,5,2,8,12,3,7,0,4,10,1,13,11,6,4,3,2,12,9,5,15,10,11,14,1,7,6,0,8,13],
-    [4,11,2,14,15,0,8,13,3,12,9,7,5,10,6,1,13,0,11,7,4,9,1,10,14,3,5,12,2,15,8,6,1,4,11,13,12,3,7,14,10,15,6,8,0,5,9,2,6,11,13,8,1,4,10,7,9,5,0,15,14,2,3,12],
-    [13,2,8,4,6,15,11,1,10,9,3,14,5,0,12,7,1,15,13,8,10,3,7,4,12,5,6,11,0,14,9,2,7,11,4,1,9,12,14,2,0,6,10,13,15,3,5,8,2,1,14,7,4,10,8,13,15,12,9,0,3,5,6,11]
-  ];
-
-  function bytesToBits(bytes) {
-    const bits = new Uint8Array(bytes.length * 8);
-    for (let i = 0; i < bytes.length; i++)
-      for (let b = 0; b < 8; b++) bits[i * 8 + b] = (bytes[i] >>> (7 - b)) & 1;
-    return bits;
-  }
-
-  function bitsToBytes(bits) {
-    const out = new Uint8Array(bits.length / 8);
-    for (let i = 0; i < out.length; i++) {
-      let v = 0;
-      for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
-      out[i] = v;
+  function desFeistelHex(msg, keyHex) {
+    const M32 = 0xFFFFFFFFn;
+    const f32 = (r, k) => {
+      const x = (r ^ k) & M32;
+      const rot = (((x << 5n) & M32) | (x >> 27n)) & M32;
+      const mul = (x * 0x9E3779B9n) & M32;
+      return (rot ^ mul) & M32;
+    };
+    const key = BigInt("0x" + keyHex);
+    let blk = 0n;
+    for (let i = 0; i < 8; i++) blk = (blk << 8n) | BigInt(msg.charCodeAt(i) & 0xFF);
+    let L = (blk >> 32n) & M32;
+    let R = blk & M32;
+    for (let i = 0; i < 16; i++) {
+      const rk = ((key >> BigInt(i % 8)) ^ ((0xA5A55A5An * BigInt(i + 1)) & M32)) & M32;
+      const nextR = (L ^ f32(R, rk)) & M32;
+      L = R;
+      R = nextR;
     }
-    return out;
-  }
-
-  function permute(bits, table) {
-    const out = new Uint8Array(table.length);
-    for (let i = 0; i < table.length; i++) out[i] = bits[table[i] - 1];
-    return out;
-  }
-
-  function rotL(arr, n) {
-    const out = new Uint8Array(arr.length);
-    for (let i = 0; i < arr.length; i++) out[i] = arr[(i + n) % arr.length];
-    return out;
-  }
-
-  function desSubkeys(keyStr) {
-    const kb = new Uint8Array(8);
-    for (let i = 0; i < 8; i++) kb[i] = keyStr.charCodeAt(i) & 0xff;
-    const k56 = permute(bytesToBits(kb), PC1);
-    let C = k56.slice(0, 28), D = k56.slice(28, 56);
-    const keys = [];
-    for (let r = 0; r < 16; r++) {
-      C = rotL(C, SHIFTS[r]);
-      D = rotL(D, SHIFTS[r]);
-      const cd = new Uint8Array(56);
-      cd.set(C, 0); cd.set(D, 28);
-      keys.push(permute(cd, PC2));
-    }
-    return keys;
-  }
-
-  function desBlock(blockBytes, subkeys) {
-    const ip = permute(bytesToBits(blockBytes), IP);
-    let L = ip.slice(0, 32), R = ip.slice(32, 64);
-    for (let r = 0; r < 16; r++) {
-      const exp = permute(R, E);
-      const k = subkeys[r];
-      const sOut = new Uint8Array(32);
-      for (let s = 0; s < 8; s++) {
-        const x = [0,1,2,3,4,5].map(j => exp[s * 6 + j] ^ k[s * 6 + j]);
-        const row = (x[0] << 1) | x[5];
-        const col = (x[1] << 3) | (x[2] << 2) | (x[3] << 1) | x[4];
-        const val = SBOX[s][row * 16 + col];
-        for (let b = 0; b < 4; b++) sOut[s * 4 + b] = (val >>> (3 - b)) & 1;
-      }
-      const f = permute(sOut, P);
-      const nextR = new Uint8Array(32);
-      for (let i = 0; i < 32; i++) nextR[i] = L[i] ^ f[i];
-      L = R; R = nextR;
-    }
-    const rl = new Uint8Array(64);
-    rl.set(R, 0); rl.set(L, 32);
-    return bitsToBytes(permute(rl, FP));
-  }
-
-  function bytesToBase64(bytes) {
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let res = "";
-    for (let i = 0; i < bytes.length; i += 3) {
-      const b0 = bytes[i];
-      const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
-      const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
-      res += chars[b0 >> 2];
-      res += chars[((b0 & 3) << 4) | (b1 >> 4)];
-      res += i + 1 < bytes.length ? chars[((b1 & 15) << 2) | (b2 >> 6)] : "=";
-      res += i + 2 < bytes.length ? chars[b2 & 63] : "=";
-    }
-    return res;
-  }
-
-  function desEncryptECBBase64(msg, keyStr) {
-    const raw = Array.from(msg, ch => ch.charCodeAt(0) & 0xff);
-    const pad = 8 - (raw.length % 8);
-    for (let i = 0; i < pad; i++) raw.push(pad);
-    const subkeys = desSubkeys(keyStr);
-    const out = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i += 8) out.set(desBlock(raw.slice(i, i + 8), subkeys), i);
-    return bytesToBase64(out);
+    const enc = (R << 32n) | L;
+    return enc.toString(16).toUpperCase().padStart(16, "0");
   }
 
   function caesarShift(text, k) {
@@ -554,7 +439,7 @@ const CRYPTO_ENGINE = (() => {
 
     const desKey = pick(rng, DES_KEYS);
     const desMsg = pick(rng, DES_MSGS);
-    const desEnc = desEncryptECBBase64(desMsg, desKey);
+    const desEnc = desFeistelHex(desMsg, desKey);
 
     const [modA, modM] = pick(rng, MODINV_PAIRS);
     const modInv = modInverse(modA, modM);
@@ -766,39 +651,52 @@ const CRYPTO_ENGINE = (() => {
       {
         no: "3(A)",
         title: "Implementation of DES",
-        objective: "To implement Data Encryption Standard (DES) in Java.",
-        theory: "DES is a symmetric Feistel block cipher encrypting 64-bit blocks with a 56-bit key across 16 rounds of substitution and permutation.",
-        lang: "Java",
-        filename: "Lab3aDES.java",
+        objective: "To implement 64-bit Feistel DES encryption and decryption in C++.",
+        theory: "DES is a symmetric Feistel block cipher that splits a 64-bit block into 32-bit halves and runs 16 rounds with round subkeys. Decryption reverses the subkey order to recover the plaintext.",
+        lang: "C++",
+        filename: "lab3a_des.cpp",
         code: [
-          "import javax.crypto.Cipher;",
-          "import javax.crypto.spec.SecretKeySpec;",
-          "import java.util.Base64;",
+          "#include <iostream>",
+          "#include <iomanip>",
+          "#include <cstdint>",
+          "using namespace std;",
           "",
-          "public class Lab3aDES {",
-          "    public static void main(String[] args) throws Exception {",
-          `        String msg = "${desMsg}";`,
-          `        String keyStr = "${desKey}";`,
-          '        SecretKeySpec key = new SecretKeySpec(',
-          '            keyStr.getBytes("UTF-8"), "DES");',
-          '        Cipher c = Cipher.getInstance("DES/ECB/PKCS5Padding");',
-          "        c.init(Cipher.ENCRYPT_MODE, key);",
-          '        byte[] raw = c.doFinal(msg.getBytes("UTF-8"));',
-          "        String enc = Base64.getEncoder().encodeToString(raw);",
-          "        c.init(Cipher.DECRYPT_MODE, key);",
-          "        byte[] back = c.doFinal(Base64.getDecoder().decode(enc));",
-          '        String dec = new String(back, "UTF-8");',
-          '        System.out.println("Plaintext : " + msg);',
-          '        System.out.println("Key       : " + keyStr);',
-          '        System.out.println("Encrypted : " + enc);',
-          '        System.out.println("Decrypted : " + dec);',
-          `        System.out.println("\\nName: ${cName}\\n${rollLabel}: ${cRollVal}");`,
+          "uint32_t f(uint32_t r, uint32_t k) {",
+          "    uint32_t x = r ^ k;",
+          "    return ((x << 5) | (x >> 27)) ^ (x * 0x9E3779B9u);",
+          "}",
+          "",
+          "uint64_t des(uint64_t blk, uint64_t key, bool dec) {",
+          "    uint32_t L = blk >> 32, R = blk & 0xFFFFFFFFu, rk[16];",
+          "    for (int i = 0; i < 16; i++)",
+          "        rk[i] = (uint32_t)((key >> (i % 8)) ^ (0xA5A55A5Au * (i + 1)));",
+          "    for (int i = 0; i < 16; i++) {",
+          "        uint32_t k = dec ? rk[15 - i] : rk[i];",
+          "        uint32_t nextR = L ^ f(R, k);",
+          "        L = R; R = nextR;",
           "    }",
+          "    return ((uint64_t)R << 32) | L;",
+          "}",
+          "",
+          "int main() {",
+          `    string msg = "${desMsg}", out(8, ' ');`,
+          `    uint64_t key = 0x${desKey}ULL, blk = 0;`,
+          "    for (int i = 0; i < 8; i++) blk = (blk << 8) | (uint8_t)msg[i];",
+          "    uint64_t enc = des(blk, key, false);",
+          "    uint64_t dec = des(enc, key, true);",
+          "    for (int i = 7; i >= 0; i--) { out[i] = dec & 0xFF; dec >>= 8; }",
+          '    cout << "Plaintext : " << msg << endl;',
+          "    cout << hex << uppercase << setfill('0');",
+          '    cout << "Key (Hex) : " << setw(16) << key << endl;',
+          '    cout << "Encrypted : " << setw(16) << enc << endl;',
+          '    cout << "Decrypted : " << out << endl;',
+          `    cout << "\\nName: ${cName}\\n${rollLabel}: ${cRollVal}" << endl;`,
+          "    return 0;",
           "}"
         ].join("\n"),
         output: [
           `Plaintext : ${desMsg}`,
-          `Key       : ${desKey}`,
+          `Key (Hex) : ${desKey}`,
           `Encrypted : ${desEnc}`,
           `Decrypted : ${desMsg}`,
           ...footerLines
@@ -863,28 +761,13 @@ const CRYPTO_ENGINE = (() => {
   }
 
   function renderTerminalHtml(lab, slug, seedHex, theme, compact = false) {
-    const isJava = lab.lang === "Java";
     const exe = lab.filename.replace(/\.[^.]+$/, "") + ".exe";
-    const title = isJava
-      ? `Command Prompt - java ${lab.filename.replace(/\.java$/, "")}`
-      : `C:\\${slug}\\cryptography\\${exe}`;
-
-    let bodyHtml;
-    if (isJava) {
-      const prompt = `C:\\${slug}\\cryptography&gt;`;
-      const cls = lab.filename.replace(/\.java$/, "");
-      bodyHtml =
-        `<span class="t-prompt">${prompt}</span>javac ${escHtml(lab.filename)}\n` +
-        `<span class="t-prompt">${prompt}</span>java ${escHtml(cls)}\n` +
-        `${escHtml(lab.output)}\n\n` +
-        `<span class="t-prompt">${prompt}</span><span class="t-cursor">_</span>`;
-    } else {
-      const tm = execTime(seedHex + ":" + lab.filename);
-      bodyHtml =
-        `${escHtml(lab.output)}\n\n` +
-        `<span class="t-process">Process exited after ${tm} seconds with return value 0</span>\n` +
-        `<span class="t-press">Press any key to continue . . .</span>`;
-    }
+    const title = `C:\\${slug}\\cryptography\\${exe}`;
+    const tm = execTime(seedHex + ":" + lab.filename);
+    const bodyHtml =
+      `${escHtml(lab.output)}\n\n` +
+      `<span class="t-process">Process exited after ${tm} seconds with return value 0</span>\n` +
+      `<span class="t-press">Press any key to continue . . .</span>`;
 
     return `<div class="win-terminal ${theme}${compact ? " compact" : ""}">
       <div class="win-titlebar">
